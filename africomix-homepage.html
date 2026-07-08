@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AfriComix — Explore over 100,000 comics</title>
+
+<!-- Tailwind CSS (CDN) -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Google Fonts: Sora (display) + Inter (body) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          base: {
+            bg: '#121212',      // page background
+            panel: '#1a1a1a',   // sidebar / card surface
+            raised: '#232323',  // pills, inputs, hover surfaces
+            border: '#2b2b2b',
+          },
+          brand: {
+            DEFAULT: '#E05626', // primary orange/amber accent
+            hover: '#EB6B3E',
+            dark: '#B8451D',
+          },
+        },
+        fontFamily: {
+          display: ['Sora', 'sans-serif'],
+          body: ['Inter', 'sans-serif'],
+        },
+      },
+    },
+  };
+</script>
+
+<style>
+  body { font-family: 'Inter', sans-serif; }
+  .font-display { font-family: 'Sora', sans-serif; }
+
+  /* Slim custom scrollbars for the dark theme */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #121212; }
+  ::-webkit-scrollbar-thumb { background: #2b2b2b; border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+
+  /* Hide scrollbar on horizontal comic rows but keep them scrollable */
+  .row-scroll::-webkit-scrollbar { display: none; }
+  .row-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+</style>
+</head>
+
+<body class="bg-base-bg text-neutral-100 antialiased">
+
+  <div class="flex min-h-screen">
+
+    <!-- ================================================================
+         LEFT SIDEBAR — fixed, full height
+    ================================================================= -->
+    <aside class="hidden lg:flex flex-col w-64 shrink-0 h-screen sticky top-0 bg-base-panel border-r border-base-border">
+
+      <!-- Logo -->
+      <div class="flex items-center gap-2 h-16 px-5">
+        <button aria-label="Toggle menu" class="p-1.5 -ml-1.5 rounded-md hover:bg-base-raised transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-neutral-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <span class="w-2.5 h-2.5 rounded-sm bg-brand rotate-45 ml-1"></span>
+        <span class="font-display font-bold text-lg tracking-tight">Tex<span class="text-brand">ora</span></span>
+      </div>
+
+      <!-- Top nav links -->
+      <nav class="px-3 mt-2 space-y-1">
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-full bg-base-raised text-white font-medium text-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9 9 9"/><path d="M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10"/></svg>
+          Home
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-full text-neutral-300 hover:bg-base-raised hover:text-white transition text-sm font-medium">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          Explore
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-full text-neutral-300 hover:bg-base-raised hover:text-white transition text-sm font-medium">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-14 9V3z"/></svg>
+          Watch
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-full text-neutral-300 hover:bg-base-raised hover:text-white transition text-sm font-medium">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 5a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V7a2 2 0 00-2-2M4 5l8 6 8-6"/></svg>
+          News
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-full text-neutral-300 hover:bg-base-raised hover:text-white transition text-sm font-medium">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-4.7 7.6 8.38 8.38 0 01-3.8.9 8.5 8.5 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+          Chat
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-full text-neutral-300 hover:bg-base-raised hover:text-white transition text-sm font-medium">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>
+          Pulse
+        </a>
+      </nav>
+
+      <!-- Divider -->
+      <div class="h-px bg-base-border mx-5 my-4"></div>
+
+      <!-- Promo card -->
+      <div class="px-5">
+        <p class="font-display font-bold text-[15px]">Level Up &amp; Save</p>
+        <p class="text-xs text-neutral-400 mt-1 leading-relaxed">Exclusive discounts for Gold members</p>
+        <button class="mt-3 w-full flex items-center justify-center gap-2 bg-brand hover:bg-brand-hover text-white text-sm font-semibold py-2.5 rounded-full transition shadow-lg shadow-brand/20">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+          Join Gold Today
+        </button>
+      </div>
+
+      <!-- Divider -->
+      <div class="h-px bg-base-border mx-5 my-5"></div>
+
+      <!-- Channels -->
+      <div class="px-5 pb-6 overflow-y-auto">
+        <p class="text-xs font-semibold text-neutral-400 uppercase tracking-wide mb-3">Channels</p>
+        <nav class="space-y-1">
+          <a href="#" class="flex items-center gap-3 px-1 py-2 rounded-lg hover:bg-base-raised transition text-sm text-neutral-200">
+            <span class="w-6 h-6 rounded-md bg-brand/20 text-brand flex items-center justify-center font-display font-bold text-xs">O</span>
+            Originals
+          </a>
+          <a href="#" class="flex items-center gap-3 px-1 py-2 rounded-lg hover:bg-base-raised transition text-sm text-neutral-200">
+            <span class="w-6 h-6 rounded-md bg-teal-500/20 text-teal-400 flex items-center justify-center font-display font-bold text-xs">T</span>
+            Toons
+          </a>
+          <a href="#" class="flex items-center gap-3 px-1 py-2 rounded-lg hover:bg-base-raised transition text-sm text-neutral-200">
+            <span class="w-6 h-6 rounded-md bg-amber-500/20 text-amber-400 flex items-center justify-center font-display font-bold text-xs">N</span>
+            Nairobi Studios
+          </a>
+          <a href="#" class="flex items-center gap-3 px-1 py-2 rounded-lg hover:bg-base-raised transition text-sm text-neutral-200">
+            <span class="w-6 h-6 rounded-md bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-display font-bold text-xs">L</span>
+            Lagos Comics
+          </a>
+          <a href="#" class="flex items-center gap-3 px-1 py-2 rounded-lg hover:bg-base-raised transition text-sm text-neutral-200">
+            <span class="w-6 h-6 rounded-md bg-rose-500/20 text-rose-400 flex items-center justify-center font-display font-bold text-xs">M</span>
+            Merryweather
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- ================================================================
+         RIGHT SIDE: header + scrollable main content
+    ================================================================= -->
+    <div class="flex-1 min-w-0">
+
+      <!-- ============================================================
+           TOP NAVIGATION BAR
+      ============================================================= -->
+      <header class="sticky top-0 z-30 bg-base-bg/95 backdrop-blur border-b border-base-border">
+        <div class="flex items-center gap-4 h-16 px-4 sm:px-6">
+
+          <!-- Mobile logo (shown when sidebar is hidden) -->
+          <div class="flex items-center gap-2 lg:hidden shrink-0">
+            <span class="w-2.5 h-2.5 rounded-sm bg-brand rotate-45"></span>
+            <span class="font-display font-bold text-lg tracking-tight">Afri<span class="text-brand">Comix</span></span>
+          </div>
+
+          <!-- Pill-shaped search bar -->
+          <div class="flex-1 max-w-2xl flex items-center bg-base-raised border border-base-border rounded-full h-11 pl-1.5 pr-2 gap-1 focus-within:border-brand/60 transition">
+            <button class="flex items-center gap-1 px-3 py-1.5 rounded-full text-sm text-neutral-200 hover:bg-base-panel transition shrink-0">
+              All
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-neutral-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <span class="w-px h-5 bg-base-border shrink-0"></span>
+            <input type="text" placeholder="Explore over 100,000 comics" class="flex-1 min-w-0 bg-transparent text-sm placeholder-neutral-500 outline-none px-3" />
+            <button aria-label="Search" class="w-8 h-8 shrink-0 flex items-center justify-center rounded-full hover:bg-base-panel transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4.5 h-4.5 text-neutral-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            </button>
+          </div>
+
+          <!-- Right side: auth actions -->
+          <div class="flex items-center gap-3 shrink-0 ml-auto">
+            <a href="#" class="hidden sm:inline text-sm font-medium text-neutral-200 hover:text-white transition">Log in</a>
+            <button class="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-5 py-2.5 rounded-full transition shadow-lg shadow-brand/20 whitespace-nowrap">
+              Sign up - it's free
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ============================================================
+           MAIN CONTENT
+      ============================================================= -->
+      <main class="px-4 sm:px-6 py-6 space-y-10">
+
+        <!-- Filter pills -->
+        <div class="flex items-center gap-2 overflow-x-auto row-scroll pb-1">
+          <button class="shrink-0 bg-brand text-white text-sm font-semibold px-5 py-2 rounded-full">All</button>
+          <button class="shrink-0 bg-base-raised hover:bg-[#2d2d2d] text-neutral-200 text-sm font-medium px-5 py-2 rounded-full transition">New</button>
+          <button class="shrink-0 bg-base-raised hover:bg-[#2d2d2d] text-neutral-200 text-sm font-medium px-5 py-2 rounded-full transition">Deals</button>
+          <button class="shrink-0 bg-base-raised hover:bg-[#2d2d2d] text-neutral-200 text-sm font-medium px-5 py-2 rounded-full transition">Comics</button>
+          <button class="shrink-0 bg-base-raised hover:bg-[#2d2d2d] text-neutral-200 text-sm font-medium px-5 py-2 rounded-full transition">Crowdfunding</button>
+          <button class="shrink-0 bg-base-raised hover:bg-[#2d2d2d] text-neutral-200 text-sm font-medium px-5 py-2 rounded-full transition">Manga</button>
+          <button class="shrink-0 bg-base-raised hover:bg-[#2d2d2d] text-neutral-200 text-sm font-medium px-5 py-2 rounded-full transition">Afrofuturism</button>
+        </div>
+
+        <!-- ==========================================================
+             HERO FEATURE SLIDER
+        =========================================================== -->
+        <section>
+          <div class="relative rounded-3xl overflow-hidden bg-base-panel border border-base-border flex flex-col md:flex-row h-auto md:h-[380px]">
+
+            <!-- Left 40%: copy + CTA -->
+            <div class="w-full md:w-[40%] flex flex-col justify-center p-8 md:p-10 z-10">
+              <span class="inline-block text-[11px] font-semibold tracking-widest uppercase text-brand mb-3">Originals · Ekwueme Saga</span>
+              <h1 class="font-display font-extrabold text-3xl md:text-[2.4rem] leading-[1.1] tracking-tight">
+                Witches battle demons and the apocalypse
+              </h1>
+              <button class="mt-6 self-start bg-brand hover:bg-brand-hover text-white font-semibold text-sm px-6 py-3 rounded-full transition shadow-lg shadow-brand/20">
+                Start Reading
+              </button>
+            </div>
+
+            <!-- Right 60%: banner art placeholder -->
+            <div class="relative w-full md:w-[60%] h-56 md:h-full overflow-hidden">
+              <div class="absolute inset-0"
+                   style="background:
+                     radial-gradient(circle at 25% 30%, rgba(224,86,38,0.55), transparent 55%),
+                     radial-gradient(circle at 75% 70%, rgba(20,184,166,0.45), transparent 55%),
+                     linear-gradient(135deg, #2a1230 0%, #150a1a 100%);">
+              </div>
+              <!-- Silhouette line art hinting at dynamic characters -->
+              <svg class="absolute inset-0 w-full h-full opacity-90" viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice">
+                <path d="M120 400 L150 220 L210 170 L260 400 Z" fill="#0B0B0D" opacity="0.55"/>
+                <circle cx="195" cy="145" r="34" fill="#0B0B0D" opacity="0.55"/>
+                <path d="M420 400 L460 180 L540 140 L580 400 Z" fill="#0B0B0D" opacity="0.5"/>
+                <circle cx="500" cy="115" r="38" fill="#0B0B0D" opacity="0.5"/>
+                <path d="M600 400 L630 260 L690 230 L720 400 Z" fill="#0B0B0D" opacity="0.45"/>
+              </svg>
+              <div class="absolute bottom-6 right-8 text-right">
+                <p class="font-display font-black text-3xl md:text-4xl tracking-tight text-white drop-shadow-lg">BLACK CAT<span class="block text-brand">SOCIAL CLUB</span></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slider controls -->
+          <div class="flex items-center justify-center gap-4 mt-4">
+            <button aria-label="Previous slide" class="p-1.5 rounded-full hover:bg-base-raised transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-neutral-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <span class="text-sm text-neutral-400 tabular-nums"><span class="text-brand font-semibold">6</span> / 9</span>
+            <button aria-label="Next slide" class="p-1.5 rounded-full hover:bg-base-raised transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-neutral-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+            <span class="w-px h-4 bg-base-border"></span>
+            <button aria-label="Pause autoplay" class="p-1.5 rounded-full hover:bg-base-raised transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-neutral-400" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- ==========================================================
+             COMIC GRID SECTION 1 — Trending in Lagos
+        =========================================================== -->
+        <section>
+          <div class="flex items-end justify-between mb-4">
+            <div class="flex items-start gap-3">
+              <span class="w-1 h-9 rounded-full bg-brand mt-0.5"></span>
+              <div>
+                <h2 class="font-display font-bold text-xl">Trending in Lagos</h2>
+                <p class="text-sm text-neutral-400 mt-0.5">42 new releases from creators across the city.</p>
+              </div>
+            </div>
+            <a href="#" class="flex items-center gap-1 text-sm font-medium text-neutral-300 hover:text-brand transition shrink-0">
+              View All
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </a>
+          </div>
+
+          <div class="flex gap-4 overflow-x-auto row-scroll pb-2">
+            <!-- Comic cover card component (repeated) -->
+            <a href="#" class="group shrink-0 w-[160px]">
+              <div class="aspect-[2/3] rounded-xl overflow-hidden relative"
+                   style="background: linear-gradient(160deg,#E05626 0%,#7a2210 100%);">
+                <div class="absolute top-2 left-2 bg-black/50 backdrop-blur text-[10px] font-bold px-1.5 py-0.5 rounded">1</div>
+                <div class="absolute inset-0 flex items-end p-3">
+                  <p class="font-display font-extrabold text-lg leading-tight text-white drop-shadow">Danfo Chronicles</p>
+                </div>
+              </div>
+              <p class="mt-2 text-sm font-medium text-neutral-200 truncate group-hover:text-brand transition">Danfo Chronicles #1</p>
+            </a>
+
+            <a href="#" class="group shrink-0 w-[160px]">
+              <div class="aspect-[2/3] rounded-xl overflow-hidden relative"
+                   style="background: linear-gradient(160deg,#0D9488 0%,#0b3f3a 100%);">
+                <div class="absolute top-2 left-2 bg-black/50 backdrop-blur text-[10px] font-bold px-1.5 py-0.5 rounded">2</div>
+                <div class="absolute inset-0 flex items-end p-3">
+                  <p class="font-display font-extrabold text-lg leading-tight text-white drop-shadow">Iron Griot</p>
+                </div>
+              </div>
+              <p class="mt-2 text-sm font-medium text-neutral-200 truncate group-hover:text-brand transition">Iron Griot #2</p>
+            </a>
+
+            <a href="#" class="group shrink-0 w-[160px]">
+              <div class="aspect-[2/3] rounded-xl overflow-hidden relative"
+                   style="background: linear-gradient(160deg,#F59E0B 0%,#7a4d05 100%);">
+                <div class="absolute top-2 left-2 bg-black/50 backdrop-blur text-[10px] font-bold px-1.5 py-0.5 rounded">3</div>
+                <div class="absolute inset-0 flex items-end p-3">
+                  <p class="font-display font-extrabold text-lg leading-tight text-white drop-shadow">Zamani Rising</p>
+                </div>
+              </div>
+              <p class="mt-2 text-sm font-medium text-neutral-200 truncate group-hover:text-brand transition">Zamani Rising #3</p>
+            </a>
+
+            <a href="#" class="group shrink-0 w-[160px]">
+              <div class="aspect-[2/3] rounded-xl overflow-hidden relative"
+                   style="background: linear-gradient(160deg,#6D28D9 0%,#2e0f5c 100%);">
+                <div class="absolute top-2 left-2 bg-black/50 backdrop-blur text-[10px] font-bold px-1.5 py-0.5 rounded">4</div>
+                <div class="absolute inset-0 flex items-end p-3">
+                  <p class="font-display font-extrabold text-lg leading-tight text-white drop-shadow">Sahara Drift</p>
+                </div>
+              </div>
+              <p class="mt-2 text-sm font-medium text-neutral-200 truncate group-hover:text-brand transition">Sahara Drift #4</p>
+            </a>
+
+            <a href="#" class="group shrink-0 w-[160px]">
+              <div class="aspect-[2/3] rounded-xl overflow-hidden relative"
+                   style="background: linear-gradient(160deg,#059669 0%,#012e21 100%);">
+                <div class="absolute top-2 left-2 bg-black/50 backdrop-blur text-[10px] font-bold px-1.5 py-0.5 rounded">5</div>
+                <div class="absolute inset-0 flex items-end p-3">
+                  <p class="font-display font-extrabold text-lg leading-tight text-white drop-shadow">Ubuntu Squad</p>
+                </div>
+              </div>
+              <p class="mt-2 text-sm font-medium text-neutral-200 truncate group-hover:text-brand transition">Ubuntu Squad #5</p>
+            </a>
+
+            <a href="#" class="group shrink-0 w-[160px]">
+              <div class="aspect-[2/3] rounded-xl overflow-hidden relative"
+                   style="background: linear-gradient(160deg,#DB2777 0%,#5c0f34 100%);">
+                <div class="absolute top-2 left-2 bg-black/50 backdrop-blur text-[10px] font-bold px-1.5 py-0.5 rounded">6</div>
+                <div class="absolute inset-0 flex items-end p-3">
+                  <p class="font-display font-extrabold text-lg leading-tight text-white drop-shadow">Nyota Nights</p>
+                </div>
+              </div>
+              <p class="mt-2 text-sm font-medium text-neutral-200 truncate group-hover:text-brand transition">Nyota Nights #1</p>
+            </a>
+          </div>
+        </section>
+
+        <!-- ==========================================================
+             COMIC GRID SECTION 2 — Afrofuturism Weekly
+        =========================================================== -->
+        <section class="pb-10">
+          <div class="flex items-end justify-between mb-4">
+            <div class="flex items-start gap-3">
+              <span class="w-1 h-9 rounded-full bg-brand mt-0.5"></span>
+              <div>
+                <h2 class="font-display font-bold text-xl">Afrofuturism Weekly</h2>
+                <p class="text-sm text-neutral-400 mt-0.5">58 new titles added to GOLD this week.</p>
+              </div>
+            </div>
+            <a href="#" class="flex items-center gap-1 text-sm font-medium text-neutral-300 hover:text-brand transition shrink-0">
+              View All
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </a>
+          </div>
+
+          <div class="flex gap-4 overflow-x-auto row-scroll pb-2">
+            <a href="#" class="group shrink-0 w-[160px]">
+              <div class="aspect-[2/3] rounded-xl overflow-hidden relative"
+                   style="background: linear-gradient(160deg,#0D9488 0%,#7c2d12 100%);">
+                <div class="absolute inset-0 flex items-end p-3">
+                  <p class="font-display font-extrabold text-lg leading-tight text-white drop-shadow">Cairo 2140</p>
+                </div>
+              </div>
+              <p class="mt-2 text-sm font-medium text-neutral-200 truncate group-hover:text-brand transition">Cairo 2140 #1</p>
+            </a>
+
+            <a href="#" class="group shrink-0 w-[160px]">
+              <div class="aspect-[2/3] rounded-xl overflow-hidden relative"
+                   style="background: linear-gradient(160deg,#E05626 0%,#1e1b4b 100%);">
+                <div class="absolute inset-0 flex items-end p-3">
+                  <p class="font-display font-extrabold text-lg leading-tight text-white drop-shadow">Ọya's Orbit</p>
+                </div>
+              </div>
+              <p class="mt-2 text-sm font-medium text-neutral-200 truncate group-hover:text-brand transition">Ọya's Orbit #2</p>
+            </a>
+
+            <a href="#" class="group shrink-0 w-[160px]">
+              <div class="aspect-[2/3] rounded-xl overflow-hidden relative"
+                   style="background: linear-gradient(160deg,#F59E0B 0%,#1e293b 100%);">
+                <div class="absolute inset-0 flex items-end p-3">
+                  <p class="font-display font-extrabold text-lg leading-tight text-white drop-shadow">Kinshasa Drift</p>
+                </div>
+              </div>
+              <p class="mt-2 text-sm font-medium text-neutral-200 truncate group-hover:text-brand transition">Kinshasa Drift #3</p>
+            </a>
+
+            <a href="#" class="group shrink-0 w-[160px]">
+              <div class="aspect-[2/3] rounded-xl overflow-hidden relative"
+                   style="background: linear-gradient(160deg,#7C3AED 0%,#083344 100%);">
+                <div class="absolute inset-0 flex items-end p-3">
+                  <p class="font-display font-extrabold text-lg leading-tight text-white drop-shadow">Accra After Dark</p>
+                </div>
+              </div>
+              <p class="mt-2 text-sm font-medium text-neutral-200 truncate group-hover:text-brand transition">Accra After Dark #4</p>
+            </a>
+
+            <a href="#" class="group shrink-0 w-[160px]">
+              <div class="aspect-[2/3] rounded-xl overflow-hidden relative"
+                   style="background: linear-gradient(160deg,#059669 0%,#3f0d0d 100%);">
+                <div class="absolute inset-0 flex items-end p-3">
+                  <p class="font-display font-extrabold text-lg leading-tight text-white drop-shadow">Griot Engine</p>
+                </div>
+              </div>
+              <p class="mt-2 text-sm font-medium text-neutral-200 truncate group-hover:text-brand transition">Griot Engine #1</p>
+            </a>
+
+            <a href="#" class="group shrink-0 w-[160px]">
+              <div class="aspect-[2/3] rounded-xl overflow-hidden relative"
+                   style="background: linear-gradient(160deg,#DB2777 0%,#312e81 100%);">
+                <div class="absolute inset-0 flex items-end p-3">
+                  <p class="font-display font-extrabold text-lg leading-tight text-white drop-shadow">Vaults of Kush</p>
+                </div>
+              </div>
+              <p class="mt-2 text-sm font-medium text-neutral-200 truncate group-hover:text-brand transition">Vaults of Kush #6</p>
+            </a>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+</body>
+</html>
