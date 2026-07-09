@@ -5,5 +5,8 @@ export const sequelize = new Sequelize(env.db.database, env.db.username, env.db.
   host: env.db.host,
   port: env.db.port,
   dialect: 'mysql',
+  dialectOptions: {
+    connectTimeout: 3000
+  },
   logging: false
 });

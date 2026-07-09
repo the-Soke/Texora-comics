@@ -13,6 +13,7 @@ export interface Comic {
   status: 'Ongoing' | 'Completed' | 'Hiatus';
   coverGradient: string;
   bannerGradient: string;
+  coverImageUrl?: string | null;
   latestEpisodeId: string;
   updatedAt: string;
 }

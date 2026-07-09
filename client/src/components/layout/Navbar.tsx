@@ -5,7 +5,7 @@ import { Logo } from '../common/Logo';
 import { SearchBar } from '../common/SearchBar';
 
 export function Navbar() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
   return (
@@ -17,7 +17,10 @@ export function Navbar() {
           {theme === 'dark' ? 'Light' : 'Dark'}
         </button>
         {user ? (
-          <Link to="/profile" className="h-9 w-9 shrink-0 rounded-full border border-base-border" style={{ background: user.avatarGradient }} aria-label="Profile" />
+          <div className="flex items-center gap-2">
+            <Link to="/profile" className="h-9 w-9 shrink-0 rounded-full border border-base-border" style={{ background: user.avatarGradient }} aria-label="Profile" />
+            <button onClick={logout} className="hidden rounded-full bg-base-raised px-3 py-2 text-sm font-semibold sm:inline">Log out</button>
+          </div>
         ) : (
           <Link to="/login" className="shrink-0 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white">Log in</Link>
         )}

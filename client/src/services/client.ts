@@ -3,13 +3,29 @@ import { comics, comments, currentUser, episodes, genres } from './mockData';
 
 const API_MODE = import.meta.env.VITE_API_MODE ?? 'mock';
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api';
+const TOKEN_KEY = 'texora_token';
 
 const wait = (ms = 250) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
-async function request<T>(path: string): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`);
-  if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = localStorage.getItem(TOKEN_KEY);
+  const headers = new Headers(init.headers);
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+
+  const response = await fetch(`${API_URL}${path}`, { ...init, headers });
+  if (!response.ok) {
+    const body = await response.json().catch(() => undefined);
+    throw new Error(body?.message ?? `Request failed: ${response.status}`);
+  }
   return response.json() as Promise<T>;
+}
+
+async function jsonRequest<T>(path: string, body: unknown): Promise<T> {
+  return request<T>(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
 }
 
 export const api = {
@@ -25,6 +41,11 @@ export const api = {
     if (params?.sort === 'latest') result.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     if (params?.sort === 'ranking') result.sort((a, b) => b.rating - a.rating || b.views - a.views);
     return result;
+  },
+  async getMyComics(): Promise<Comic[]> {
+    if (API_MODE === 'api') return request<Comic[]>('/comics/mine');
+    await wait();
+    return comics;
   },
   async getComic(slug: string): Promise<Comic | undefined> {
     if (API_MODE === 'api') return request<Comic>(`/comics/${slug}`);
@@ -55,5 +76,31 @@ export const api = {
     if (API_MODE === 'api') return request<Comment[]>('/comments');
     await wait(100);
     return comments;
+  },
+  async login(payload: { email: string; password: string }): Promise<{ token: string; user: User }> {
+    if (API_MODE === 'api') return jsonRequest('/auth/login', payload);
+    await wait(100);
+    return { token: 'mock-token', user: currentUser };
+  },
+  async register(payload: { name: string; email: string; password: string; role: 'reader' | 'creator' }): Promise<{ token: string; user: User }> {
+    if (API_MODE === 'api') return jsonRequest('/auth/register', payload);
+    await wait(100);
+    return { token: 'mock-token', user: { ...currentUser, ...payload, avatarGradient: currentUser.avatarGradient } };
+  },
+  async createComic(formData: FormData): Promise<Comic> {
+    if (API_MODE === 'api') return request<Comic>('/comics', { method: 'POST', body: formData });
+    await wait();
+    return comics[0];
+  },
+  async uploadEpisode(comicId: string, formData: FormData): Promise<Episode> {
+    if (API_MODE === 'api') return request<Episode>(`/comics/${comicId}/episodes`, { method: 'POST', body: formData });
+    await wait();
+    return episodes[0];
   }
+};
+
+export const authStorage = {
+  getToken: () => localStorage.getItem(TOKEN_KEY),
+  setToken: (token: string) => localStorage.setItem(TOKEN_KEY, token),
+  clearToken: () => localStorage.removeItem(TOKEN_KEY)
 };

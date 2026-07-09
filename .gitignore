@@ -4,3 +4,5 @@ dist/
 .env.local
 npm-debug.log*
 *.tsbuildinfo
+dev-server*.log
+server/uploads/

@@ -14,9 +14,13 @@ export default function EpisodeReader() {
       <ReaderControls title={`Episode ${episode.number}: ${episode.title}`} />
       <div className="mx-auto max-w-3xl bg-black">
         {episode.pages.map((page, index) => (
-          <div key={index} className="flex aspect-[9/14] items-end justify-center p-8" style={{ background: page }}>
-            <p className="font-display text-4xl font-black text-white drop-shadow">Page {index + 1}</p>
-          </div>
+          page.startsWith('http') ? (
+            <img key={index} src={page} alt={`Page ${index + 1}`} className="block w-full" />
+          ) : (
+            <div key={index} className="flex aspect-[9/14] items-end justify-center p-8" style={{ background: page }}>
+              <p className="font-display text-4xl font-black text-white drop-shadow">Page {index + 1}</p>
+            </div>
+          )
         ))}
       </div>
     </div>

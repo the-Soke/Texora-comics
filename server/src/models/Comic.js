@@ -14,7 +14,8 @@ Comic.init(
     rating: { type: DataTypes.FLOAT, defaultValue: 0 },
     views: { type: DataTypes.INTEGER, defaultValue: 0 },
     coverGradient: { type: DataTypes.STRING(500), allowNull: false },
-    bannerGradient: { type: DataTypes.STRING(500), allowNull: false }
+    bannerGradient: { type: DataTypes.STRING(500), allowNull: false },
+    coverImageUrl: { type: DataTypes.STRING(1000), allowNull: true }
   },
   { sequelize, modelName: 'Comic' }
 );

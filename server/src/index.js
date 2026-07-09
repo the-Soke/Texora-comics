@@ -4,8 +4,17 @@ import './models/index.js';
 import { env } from './config/env.js';
 
 async function bootstrap() {
-  await sequelize.authenticate();
-  await sequelize.sync();
+  app.locals.dbReady = false;
+
+  try {
+    await sequelize.authenticate();
+    await sequelize.sync({ alter: true });
+    app.locals.dbReady = true;
+  } catch (error) {
+    console.warn('Database unavailable; starting API with sample read data.');
+    console.warn(error.message);
+  }
+
   app.listen(env.port, () => {
     console.log(`Texora API running on http://localhost:${env.port}`);
   });

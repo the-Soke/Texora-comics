@@ -12,8 +12,12 @@ A modern comic reading platform inspired by Webtoon and GlobalComix, built with 
 
 ```bash
 npm install
-npm run dev:client
-npm run dev:server
+npm run dev
 ```
 
-The client starts with mock services. Set `VITE_API_MODE=api` and `VITE_API_URL=http://localhost:4000/api` to point it at the Express API.
+This starts both apps:
+
+- Client: http://localhost:5173
+- API: http://localhost:4000/api
+
+The client uses the Express API in development through `client/.env.development`. If MySQL is not running, the API still starts with sample read data so the frontend can load while you set up the database.
