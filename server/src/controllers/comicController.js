@@ -1,11 +1,6 @@
 import { Comic, Episode, User } from '../models/index.js';
 import { comics as mockComics, comments, currentUser, episodes as mockEpisodes, genres } from '../data/mockData.js';
 
-// Builds a public URL for a file multer saved to /uploads/<subfolder>/<filename>
-function publicUrl(req, subfolder, filename) {
-  return `${req.protocol}://${req.get('host')}/uploads/${subfolder}/${filename}`;
-}
-
 function serializeComic(comic) {
   const plain = comic.get({ plain: true });
   const latestEpisode = plain.Episodes?.[0];
@@ -75,7 +70,17 @@ export async function createComic(req, res) {
     return res.status(400).json({ message: 'title and slug are required' });
   }
 
-  const coverImageUrl = req.file ? publicUrl(req, 'covers', req.file.filename) : null;
+  const normalizedSlug = slug.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  if (!normalizedSlug) {
+    return res.status(400).json({ message: 'slug must contain letters or numbers' });
+  }
+
+  const existingComic = await Comic.findOne({ where: { slug: normalizedSlug } });
+  if (existingComic) {
+    return res.status(409).json({ message: 'A comic with this slug already exists' });
+  }
+
+  const coverImageUrl = req.file?.cloudinaryUrl ?? null;
   const parsedGenres = Array.isArray(genres)
     ? genres
     : String(genres ?? '')
@@ -85,7 +90,7 @@ export async function createComic(req, res) {
 
   const comic = await Comic.create({
     title,
-    slug: slug.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+    slug: normalizedSlug,
     description: description || 'No description yet.',
     genres: parsedGenres.length > 0 ? parsedGenres : ['Action'],
     status: status || 'Ongoing',
@@ -143,7 +148,23 @@ export async function createEpisode(req, res) {
   }
 
   // Preserve upload order as page order
-  const pageUrls = files.map((file) => publicUrl(req, 'pages', file.filename));
+  const pageUrls = files
+    .sort((a, b) => a.originalname.localeCompare(b.originalname, undefined, { numeric: true }))
+    .map((file) => file.cloudinaryUrl);
+
+  if (pageUrls.some((url) => !url)) {
+    return res.status(400).json({ message: 'One or more pages failed to upload' });
+  }
+
+  const duplicateNumber = await Episode.findOne({
+    where: {
+      comicId: req.params.comicId,
+      number: Number(number)
+    }
+  });
+  if (duplicateNumber) {
+    return res.status(409).json({ message: 'This comic already has an episode with that number' });
+  }
 
   const episode = await Episode.create({
     title,

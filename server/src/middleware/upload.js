@@ -1,24 +1,8 @@
 import multer from 'multer';
-import path from 'path';
-import fs from 'fs';
-import crypto from 'crypto';
+import { cloudinary, isCloudinaryConfigured } from '../config/cloudinary.js';
 
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB per image
-
-function makeStorage(subfolder) {
-  const dir = path.join(process.cwd(), 'uploads', subfolder);
-  fs.mkdirSync(dir, { recursive: true });
-
-  return multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, dir),
-    filename: (_req, file, cb) => {
-      const ext = path.extname(file.originalname).toLowerCase();
-      const unique = crypto.randomBytes(16).toString('hex');
-      cb(null, `${Date.now()}-${unique}${ext}`);
-    }
-  });
-}
 
 function fileFilter(_req, file, cb) {
   if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
@@ -27,16 +11,56 @@ function fileFilter(_req, file, cb) {
   cb(null, true);
 }
 
+function cloudinaryFolder(file) {
+  return file.fieldname === 'cover' ? 'texora/covers' : 'texora/pages';
+}
+
+function uploadBuffer(file) {
+  if (!isCloudinaryConfigured()) {
+    throw new Error('Cloudinary is not configured. Set CLOUDINARY_URL or CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET.');
+  }
+
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: cloudinaryFolder(file),
+        resource_type: 'image'
+      },
+      (error, result) => {
+        if (error) return reject(error);
+        resolve(result);
+      }
+    );
+
+    stream.end(file.buffer);
+  });
+}
+
+async function uploadFilesToCloudinary(req) {
+  const files = [
+    ...(req.file ? [req.file] : []),
+    ...(Array.isArray(req.files) ? req.files : [])
+  ];
+
+  if (files.length === 0) return;
+
+  await Promise.all(files.map(async (file) => {
+    const result = await uploadBuffer(file);
+    file.cloudinaryUrl = result.secure_url;
+    file.cloudinaryPublicId = result.public_id;
+  }));
+}
+
 // Single cover image for a comic: field name "cover"
 export const uploadCover = multer({
-  storage: makeStorage('covers'),
+  storage: multer.memoryStorage(),
   fileFilter,
   limits: { fileSize: MAX_FILE_SIZE }
 }).single('cover');
 
 // Multiple page images for an episode: field name "pages"
 export const uploadPages = multer({
-  storage: makeStorage('pages'),
+  storage: multer.memoryStorage(),
   fileFilter,
   limits: { fileSize: MAX_FILE_SIZE, files: 100 }
 }).array('pages', 100);
@@ -51,7 +75,10 @@ export function handleUpload(uploader) {
       if (err) {
         return res.status(400).json({ message: err.message });
       }
-      next();
+
+      uploadFilesToCloudinary(req).then(() => next()).catch((uploadError) => {
+        res.status(400).json({ message: uploadError.message });
+      });
     });
   };
 }

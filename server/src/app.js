@@ -1,6 +1,5 @@
 import cors from 'cors';
 import express from 'express';
-import path from 'path';
 import { env } from './config/env.js';
 import { authRoutes } from './routes/authRoutes.js';
 import { comicRoutes } from './routes/comicRoutes.js';
@@ -20,7 +19,6 @@ app.use(cors({
   }
 }));
 app.use(express.json({ limit: '10mb' }));
-app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRoutes);
