@@ -11,7 +11,7 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex h-11 flex-1 items-center gap-1 rounded-full border border-base-border bg-base-raised pl-1.5 pr-2 transition focus-within:border-brand/60">
+    <form onSubmit={onSubmit} className="flex h-11 min-w-0 flex-1 items-center gap-1 rounded-full border border-base-border bg-base-raised pl-1.5 pr-2 transition focus-within:border-brand/60">
       {!compact && (
         <span className="hidden rounded-full px-3 py-1.5 text-sm font-medium text-neutral-700 dark:text-neutral-200 sm:inline">All</span>
       )}
@@ -23,7 +23,7 @@ export function SearchBar({ compact = false }: { compact?: boolean }) {
         className="min-w-0 flex-1 bg-transparent px-3 text-sm text-neutral-950 outline-none placeholder:text-neutral-500 dark:text-white"
       />
       <button aria-label="Search" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-base-panel">
-        <span className="text-base">⌕</span>
+        <span className="text-xs font-black">GO</span>
       </button>
     </form>
   );

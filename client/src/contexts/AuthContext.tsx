@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, authStorage } from '../services/client';
 import type { User } from '../types';
@@ -15,12 +15,18 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
-  const { data: user, isLoading } = useQuery({
+  const { data: user, error, isLoading } = useQuery({
     queryKey: ['me'],
     queryFn: api.getUser,
     enabled: Boolean(authStorage.getToken()) || import.meta.env.VITE_API_MODE !== 'api',
     retry: false
   });
+
+  useEffect(() => {
+    if (!error || import.meta.env.VITE_API_MODE !== 'api') return;
+    authStorage.clearToken();
+    queryClient.removeQueries({ queryKey: ['me'] });
+  }, [error, queryClient]);
 
   const loginMutation = useMutation({
     mutationFn: api.login,

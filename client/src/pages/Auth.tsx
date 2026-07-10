@@ -43,8 +43,8 @@ function AuthForm({ mode, title, action, alternate }: { mode: 'login' | 'registe
   }
 
   return (
-    <div className="mx-auto max-w-md rounded-3xl border border-base-border bg-base-panel p-6">
-      <h1 className="font-display text-3xl font-bold">{title}</h1>
+    <div className="mx-auto max-w-md rounded-2xl border border-base-border bg-base-panel p-5 sm:rounded-3xl sm:p-6">
+      <h1 className="font-display text-2xl font-bold sm:text-3xl">{title}</h1>
       <form onSubmit={handleSubmit} className="mt-6 space-y-3">
         {mode === 'register' && <input name="name" required className="w-full rounded-xl border border-base-border bg-base-raised px-4 py-3 outline-none focus:border-brand" placeholder="Name" />}
         <input name="email" required className="w-full rounded-xl border border-base-border bg-base-raised px-4 py-3 outline-none focus:border-brand" placeholder="Email" type="email" />

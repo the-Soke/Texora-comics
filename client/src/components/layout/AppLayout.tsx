@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { Footer } from './Footer';
+import { MobileNav } from './MobileNav';
 import { Navbar } from './Navbar';
 import { Sidebar } from './Sidebar';
 
@@ -9,11 +10,12 @@ export function AppLayout() {
       <Sidebar />
       <div className="min-w-0 flex-1">
         <Navbar />
-        <main className="px-4 py-6 sm:px-6">
+        <main className="px-3 py-5 pb-24 sm:px-6 sm:py-6 lg:pb-6">
           <Outlet />
         </main>
         <Footer />
       </div>
+      <MobileNav />
     </div>
   );
 }

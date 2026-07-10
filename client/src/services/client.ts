@@ -2,7 +2,8 @@ import type { Comic, Comment, Episode, Genre, User } from '../types';
 import { comics, comments, currentUser, episodes, genres } from './mockData';
 
 const API_MODE = import.meta.env.VITE_API_MODE ?? 'mock';
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api';
+const DEFAULT_API_URL = import.meta.env.PROD ? `${window.location.origin}/api` : 'http://localhost:4000/api';
+const API_URL = (import.meta.env.VITE_API_URL ?? DEFAULT_API_URL).replace(/\/$/, '');
 const TOKEN_KEY = 'texora_token';
 
 const wait = (ms = 250) => new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -12,7 +13,12 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (token) headers.set('Authorization', `Bearer ${token}`);
 
-  const response = await fetch(`${API_URL}${path}`, { ...init, headers });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, { ...init, headers });
+  } catch {
+    throw new Error('Could not reach the Texora API. Check the deployed API URL and CORS settings.');
+  }
   if (!response.ok) {
     const body = await response.json().catch(() => undefined);
     throw new Error(body?.message ?? `Request failed: ${response.status}`);

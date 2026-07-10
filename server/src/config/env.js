@@ -5,6 +5,10 @@ dotenv.config();
 export const env = {
   port: process.env.PORT || 4000,
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  clientUrls: (process.env.CLIENT_URLS || process.env.CLIENT_URL || 'http://localhost:5173')
+    .split(',')
+    .map((url) => url.trim().replace(/\/$/, ''))
+    .filter(Boolean),
   jwtSecret: process.env.JWT_SECRET || 'dev-secret',
   databaseUrl: process.env.DATABASE_URL,
   db: {
