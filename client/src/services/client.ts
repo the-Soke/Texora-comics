@@ -3,10 +3,31 @@ import { comics, comments, currentUser, episodes, genres } from './mockData';
 
 const API_MODE = import.meta.env.VITE_API_MODE ?? 'mock';
 const DEFAULT_API_URL = import.meta.env.PROD ? `${window.location.origin}/api` : 'http://localhost:4000/api';
-const API_URL = (import.meta.env.VITE_API_URL ?? DEFAULT_API_URL).replace(/\/$/, '');
+const CONFIGURED_API_URL = import.meta.env.VITE_API_URL ?? DEFAULT_API_URL;
 const TOKEN_KEY = 'texora_token';
 
 const wait = (ms = 250) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+function normalizeApiUrl(value: string) {
+  const trimmed = value.trim().replace(/\/$/, '');
+
+  try {
+    const url = new URL(trimmed, window.location.origin);
+    const apiIndex = url.pathname.indexOf('/api');
+    if (apiIndex >= 0) {
+      url.pathname = url.pathname.slice(0, apiIndex + 4);
+    } else {
+      url.pathname = `${url.pathname.replace(/\/$/, '')}/api`;
+    }
+    url.search = '';
+    url.hash = '';
+    return url.toString().replace(/\/$/, '');
+  } catch {
+    return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+  }
+}
+
+const API_URL = normalizeApiUrl(CONFIGURED_API_URL);
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = localStorage.getItem(TOKEN_KEY);
@@ -21,6 +42,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
   if (!response.ok) {
     const body = await response.json().catch(() => undefined);
+    if (response.status === 404) {
+      throw new Error(`API route not found: ${API_URL}${path}. Check VITE_API_URL on Render.`);
+    }
     throw new Error(body?.message ?? `Request failed: ${response.status}`);
   }
   return response.json() as Promise<T>;
